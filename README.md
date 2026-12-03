@@ -48,3 +48,11 @@ minutes must be an integer that is 0 or more
 | Confidence = 100 | 400 | 400 | Pass |
 | Missing minutes | 400 | 400 | Pass |
 | Express stopped, valid form | Error, list unchanged | Error, list unchanged | Pass |
+
+## Build & Release
+URL: https://learning-app-bmo6.onrender.com
+React build and Express API run on one Render Web Service. MariaDB runs on Filess.io
+npm install and npm --prefix backend install. Create .env files from .env.example
+
+Environment variables: VITE_API_URL, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, NODE_ENV, PORT
+
