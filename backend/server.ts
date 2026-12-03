@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import path from "node:path";
 import mysql from "mysql2/promise";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
 import { isValidConfidence, isValidMinutes } from "./validation.js";
@@ -16,16 +17,18 @@ type LearningEntryData = {
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT ?? 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  dateStrings: true
+  dateStrings: true,
+  connectionLimit: 3
 });
 
 const app = express();
 app.use(cors());
-const PORT = 3001;
 app.use(express.json());
+const PORT = Number(process.env.PORT ?? 3001);
 
 app.get("/api/entries", async (req, res) => {
   try {
@@ -68,6 +71,17 @@ app.post("/api/entries", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+if (process.env.NODE_ENV === "production") {
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found" });
+  });
+  const frontendDirectory = path.resolve(process.cwd(), "../dist");
+  app.use(express.static(frontendDirectory));
+  app.get(/.*/, (_req, res) => {
+    res.sendFile("index.html", { root: frontendDirectory });
+  });
+}
+
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
